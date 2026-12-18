@@ -1,109 +1,119 @@
-# Example Forge Mod for Minecraft 1.7.10
+# SlotLock (GTNH 2.9.3)
 
-[![](https://jitpack.io/v/GTNewHorizons/ExampleMod1.7.10.svg)](https://jitpack.io/#GTNewHorizons/ExampleMod1.7.10)
-[![](https://github.com/GTNewHorizons/ExampleMod1.7.10/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/GTNewHorizons/ExampleMod1.7.10/actions/workflows/build-and-test.yml)
+面向 Minecraft 1.7.10 / **GT: New Horizons 2.9.3** 的极简纯客户端物品栏锁定 Mod，用于一键锁定快捷栏与副手槽位，防止误丢弃、误点击、误交换或被整理模组打乱布局。
 
-An example mod for Minecraft 1.7.10 with Forge focussed on a stable, updatable setup.
+> **说明**：本项目的设计、代码实现、Mixin 适配、单元测试、构建与文档**全权由 Antigravity 和 Gemini 完成**。
 
-<!-- omit in toc -->
-### Table of Contents
+---
 
-* [Example Forge Mod for Minecraft 1.7.10](#example-forge-mod-for-minecraft-1710)
-    * [Motivation](#motivation)
-    * [Help! I'm stuck!](#help-im-stuck)
-    * [Getting started](#getting-started)
-    * [Features](#features)
-    * [Files](#files)
-    * [Forge's Access Transformers](#forges-access-transformers)
-    * [Mixins](#mixins)
-    * [Advanced](#advanced)
-    * [Feedback wanted](#feedback-wanted)
+## 功能特性
 
+- **独立锁定**：支持分别锁定/解锁**快捷栏（1–9 格）**与**副手槽位（Backhand）**。
+- **全场景防误操作**：
+  - 拦截主画面丢弃物品（`Q` / `Ctrl+Q`）。
+  - 拦截背包与容器 GUI 中的点击、Shift 移动、拖拽、数字键（`1–9`）交换，以及双击同类物品收集。
+  - 拦截 **Backhand** 主副手交换快捷键（快捷栏或副手任意一方锁定时生效）。
+  - 拦截 **InventoryBogoSorter** 的排序、快捷移动/丢弃以及快捷栏轮换（Hotbar Swap）。
+- **纯客户端运行**：无需服务端安装（`acceptableRemoteVersions = "*"`），联机服务器开箱即用。
+- **软依赖兼容**：自动检测 `backhand`、`gtnhlib`、`bogosorter` 是否存在，未安装时不影响正常启动与使用。
 
-### Motivation
+---
 
-We had our fair share in struggles with build scripts for Minecraft Forge. There are quite a few pitfalls from non-obvious error messages. This Example Project provides you a build system you can adapt to over 90% of Minecraft Forge mods and can easily be updated if need be.
+## 操作文档
 
-### Help! I'm stuck!
+### 1. 适配版本与安装
 
-We all have been there! Check out our [FAQ](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/docs/FAQ.md). If that doesn't help, please open an issue.
+- **适配版本**：**仅测试适配 GTNH 2.9.3**（Minecraft 1.7.10，Forge `10.13.4.1614`，需包含 UniMixins；其他版本或整合包暂未测试，不保证兼容）。
+- **安装方式**：将构建产出的 `slotlock-1.0.0.jar`（位于 `build/libs/` 或 GitHub Releases）放入客户端的 `mods/` 目录即可，服务端无需安装。
 
-### Getting started
+### 2. 默认按键与使用方式
 
-> [!WARNING]
-> Do not clone or fork this repository when creating a new mod. It contains files that are specific to this example project and are not part of the mod template. Use the [project starter](https://github.com/GTNewHorizons/ExampleMod1.7.10/releases/download/master-packages/starter.zip) instead.
+可在游戏内 `选项 -> 控制 -> 物品栏锁定 (Slot Lock)` 中自定义快捷键：
 
-Creating mod from scratch:
-1. Unzip [project starter](https://github.com/GTNewHorizons/ExampleMod1.7.10/releases/download/master-packages/starter.zip) into project directory.
-2. Replace placeholders in LICENSE-template and rename it to LICENSE, or remove LICENSE-template and put any other license you like on your code. This is an permissive OSS project and we encourage you participate in OSS movement by having permissive license like one in template. You can find out pros and cons of OSS software in [this article](https://www.freecodecamp.org/news/what-is-great-about-developing-open-source-and-what-is-not/)
-3. Ensure your project is under VCS. For example initialise git repository by running `git init; git commit --message "initialized repository"`.
-4. Replace placeholders (edit values in gradle.properties, change example package and class names, etc.)
-5. Run `./gradlew setupDecompWorkspace`
-6. Run `./gradlew build`
-6. Make sure to check out the rest sections of this file.
-7. You are good to go!
+| 功能 | 默认按键 | 说明 |
+| --- | --- | --- |
+| 锁定 / 解锁快捷栏 | `[`（左方括号） | 锁定后保护快捷栏第 1–9 格（索引 `0–8`） |
+| 锁定 / 解锁副手 | `]`（右方括号） | 锁定后保护 Backhand 副手槽位 |
 
-We also have described guidelines for existing mod [migration](docs/migration.md) and [porting](docs/porting.md)
+使用注意事项：
+1. 快捷键仅在**游戏主界面（未打开背包/容器 GUI）**时触发，切换状态后会在聊天栏提示当前状态（内置简体中文与英文语言文件）。
+2. 锁定状态保存在当前客户端会话内存中，重启游戏后默认恢复为未锁定状态。
+3. 快捷栏与副手只要有任意一方处于锁定状态，Backhand 的主副手交换键都会被拦截，防止锁定物品被换出。
 
-### Features
+### 3. 从源码构建与测试
 
- - Updatable: Replace [`build.gradle`](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/build.gradle) with a newer version
- - Optional API artifact (.jar)
- - Optional version replacement in Java files
- - Optional shadowing of dependencies
- - Simplified setup of Mixin and example
- - Scala support (add sources under `src/main/scala/` instead of `src/main/java/`)
- - Optional named developer account for consistent player progression during testing
- - Boilerplate forge mod as starting point
- - Improved warnings for pitfalls
- - Git Tags integration for versioning
- - [Jitpack](https://jitpack.io) CI
- - GitHub CI:
-   - Releasing your artifacts on new tags pushed. Push git tag named after version (e.g. 1.0.0) which will trigger a release of artifacts with according names.
-   - Running smoke test for server startup. On any server crash occurring workflow will fail and print the crash log.
+```bash
+# 运行单元测试
+./gradlew test
 
-### Files
- - [`build.gradle`](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/build.gradle): This is the core script of the build process. You should not need to tamper with it, unless you are trying to accomplish something out of the ordinary. __Do not touch this file! You will make a future update near impossible if you do so!__
- - [`gradle.properties`](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/gradle.properties): The core configuration file. It includes
- - [`dependencies.gradle[.kts]`](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/dependencies.gradle): Add your mod's dependencies in this file. This is separate from the main build script, so you may replace the [`build.gradle`](https://github.com/SinTh0r4s/ExampleMod1.7.10/blob/main/build.gradle) if an update is available.
- - [`repositories.gradle[.kts]`](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/repositories.gradle): Add your dependencies' repositories. This is separate from the main build script, so you may replace the [`build.gradle`](https://github.com/SinTh0r4s/ExampleMod1.7.10/blob/main/build.gradle) if an update is available.
- - `addon.gradle[.kts]`: Any additional build logic. This is separate from the main build script, so you may replace the [`build.gradle`](https://github.com/SinTh0r4s/ExampleMod1.7.10/blob/main/build.gradle) if an update is available. See [Advanced](#advanced) for more details.
- - [`jitpack.yml`](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/jitpack.yml): Ensures that your mod is available as import over [Jitpack](https://jitpack.io).
- - [`.github/workflows/gradle.yml`](https://github.com/GTNewHorizons/ExampleMod1.7.10/blob/main/.github/workflows/gradle.yml): A simple CI script that will build your mod any time it is pushed to `master` or `main` and publish the result as release in your repository. This feature is free with GitHub if your repository is public.
+# 构建 Mod JAR（产物位于 build/libs/slotlock-<version>.jar）
+./gradlew build
+```
 
-### Forge's Access Transformers
+---
 
-You may activate Forge's Access Transformers by defining a configuration file in `gradle.properties`.
+## 实现原理
 
-Check out the [`example-access-transformers`](https://github.com/GTNewHorizons/ExampleMod1.7.10/tree/example-access-transformers) branch for a working example!
+SlotLock 采用 **纯客户端状态管理 + Early/Late 分层 Mixin 拦截** 的架构，依赖 GTNHMixins 在客户端侧精准拦截所有会修改锁定槽位的入口：
 
-> [!WARNING]
-> Access Transformers are bugged and will deny you any sources for the decompiled Minecraft! Your development environment will still work, but you might face some inconveniences. For example, IntelliJ will not permit searches in dependencies without attached sources.
+```text
+com.slotlock
+├── SlotLockMod.java                  # Forge Mod 入口，仅在客户端初始化
+├── SlotLockState.java                # 核心锁定状态与槽位/操作拦截规则
+├── SlotLockLateMixins.java           # Late Mixin 注册器（按已加载 Mod 动态启用）
+├── client/SlotLockClient.java        # 快捷键注册、输入监听与聊天栏状态提示
+├── compat/BackhandBridge.java        # Backhand 软依赖桥接（延迟类加载）
+├── coremod/SlotLockLoadingPlugin.java# FML Coremod 与 Early Mixin 注册器
+└── mixins/
+    ├── early/                        # 原版 Minecraft 客户端拦截
+    │   ├── GuiContainerAccessor.java
+    │   ├── MixinEntityClientPlayerMP.java
+    │   └── MixinPlayerControllerMP.java
+    └── late/                         # 第三方 Mod 兼容拦截
+        ├── MixinSyncedKeybind.java
+        ├── MixinBogoSorterClient.java
+        ├── MixinBogoSorterShortcut.java
+        └── MixinBogoSorterNetwork.java
+```
 
-### Mixins
+### 1. 状态与统一拦截判定（`SlotLockState`）
 
-[Mixins](https://github.com/SpongePowered/Mixin) are used to modify vanilla or mod/library code during runtime without having to edit, recompile, and redistribute the original code. For example, mixins can change a hardcoded value, redirect a method call, inject additional code, access private fields/methods, make a class implement your interface, and more. Mixins are an advanced feature which most normal mods will not require.
+- 维护 `hotbarLocked` 与 `offhandLocked` 两个独立开关。
+- `isSlotLocked(player, slot)`：判定某个容器 `Slot` 是否属于玩家快捷栏（`slot.inventory == player.inventory` 且 `slotIndex ∈ [0, 8]`）或 Backhand 副手槽位。
+- `isWindowClickBlocked(player, container, slotId, mouseButton, mode)`：集中处理容器交互边界：
+  - **数字键交换（`mode == 2`）**：快捷栏锁定时拦截 `1–9` 键将物品与快捷栏互换。
+  - **直接槽位操作**：拦截对锁定槽位的点击、Shift 转移、拖拽、丢弃等。
+  - **双击收集（`mode == 6`）**：当光标持有未满堆叠物品且锁定槽位中存在可堆叠的同类物品时拦截，避免物品被双击吸走。
 
-Documentation about Mixin features can be found here: [Mixin Wiki](https://github.com/SpongePowered/Mixin/wiki) and [MixinExtras Wiki](https://github.com/LlamaLad7/MixinExtras/wiki)
+### 2. Early Mixin：拦截原版交互
 
-There are many examples of mixins in these mods: [Hodgepodge](https://github.com/GTNewHorizons/Hodgepodge) and [Angelica](https://github.com/GTNewHorizons/Angelica)
+由 `SlotLockLoadingPlugin`（实现 `IFMLLoadingPlugin` 与 `IEarlyMixinLoader`）在客户端启动早期注入：
 
-To enable Mixins in your project, follow one of the example commits:
-- use [normal mixins](https://github.com/GTNewHorizons/ExampleMod1.7.10/commit/beba55615fa8337b7639f0d5b18db6cc8d4826be) for basic and quick registration
-- use [GTNH IMixins](https://github.com/GTNewHorizons/ExampleMod1.7.10/commit/055cd4f18765a421a86c706f53b62116988297e3) (recommended) for the same thing as below, but in a less verbose and more unified manner using the IMixins api
-- use [GTNH Early/Late mixins](https://github.com/GTNewHorizons/ExampleMod1.7.10/commit/c4df59d92164775b69451f3e690239e93d1fc979) to have full control over the registration logic and check for presence of other mods during runtime to load your mixins
+- **`MixinPlayerControllerMP`**：注入 `PlayerControllerMP#windowClick` 头部（`@At("HEAD")`），若 `SlotLockState.isWindowClickBlocked(...)` 为真，直接取消并返回 `null`，从客户端源头阻止发送容器点击包。
+- **`MixinEntityClientPlayerMP`**：注入 `EntityClientPlayerMP#dropOneItem` 头部，当当前手持槽位或副手处于锁定状态时取消丢弃操作。
+- **`GuiContainerAccessor`**：通过 `@Accessor("theSlot")` 暴露当前鼠标悬停的 `Slot`，供 BogoSorter 快捷键拦截使用。
 
-The extra required dependencies are handled automatically after mixins are enabled.
+### 3. Late Mixin：按需兼容 GTNH 模组
 
-### Advanced
+由 `SlotLockLateMixins`（`@LateMixin` + `ILateMixinLoader`）在检测到对应 Mod 存在时动态加载：
 
-If your project requires custom gradle commands you may add a `addon.gradle[.kts]` to your project. It will be added automatically to the build script. Although we recommend against it, it is sometimes required. When in doubt, feel free to ask us about it. You may break future updates of this build system!
-If you need access to properties modified later in the buildscript, you can also use a `addon.late.gradle[.kts]`.
-For local tweaks that you don't want to commit to Git, like adding extra JVM arguments for testing, use `addon[.late].local.gradle[.kts]`.
+- **Backhand + GTNHLib 兼容**：
+  - `MixinSyncedKeybind`：使用 `@Redirect` 拦截 `SyncedKeybind#onClientTick` 中对 `KeyBinding#getIsKeyPressed()` 的调用；当按键描述为 `backhand.swap_offhand` 且快捷栏或副手被锁定时强制返回 `false`。
+  - `BackhandBridge`：通过静态内部类 `Impl` 延迟引用 `BackhandUtils` 与 `BackhandSlot`，确保未安装 Backhand 时不会触发 `NoClassDefFoundError`。
+- **InventoryBogoSorter 兼容**：
+  - `MixinBogoSorterClient`：拦截 `ClientEventHandler#doSort`，若目标槽位已锁定或目标分组为快捷栏（`group.isHotbar()`），则取消排序。
+  - `MixinBogoSorterShortcut`：拦截 `ShortcutHandler` 的 `moveSingleItem`、`moveAllItems` 与 `dropItems`，通过 `GuiContainerAccessor` 检查鼠标悬停槽位，若已锁定则取消操作。
+  - `MixinBogoSorterNetwork`：拦截 `NetworkHandler#sendToServer`，快捷栏锁定时直接取消 `CHotbarSwap` 网络包发送。
 
-### Feedback wanted
+### 4. 自动化测试
 
-If you tried out this build script we would love to head your opinion! Is there any feature missing for you? Did something not work? Please open an issue and we will try to resolve it asap!
+`src/test/java/com/slotlock/SlotLockStateTest.java` 使用 JUnit 4 覆盖了独立开关切换、快捷栏 `0–8` 与副手索引边界、主副手交换拦截以及丢弃拦截逻辑。
 
-Happy modding,\
-[SinTh0r4s](https://github.com/SinTh0r4s), [TheElan](https://github.com/TheElan) and [basdxz](https://github.com/basdxz)
+---
+
+## 致谢与声明
+
+- **作者 / 维护**：YuraTokiHa
+- **开发与文档**：本项目全权由 **Antigravity** 和 **Gemini** 完成。
+- **构建模板**：基于 GTNewHorizons `ExampleMod1.7.10` 构建体系。
+- **许可证**：MIT License（详见 [LICENSE](LICENSE)）。
