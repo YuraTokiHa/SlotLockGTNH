@@ -14,6 +14,7 @@
   - 拦截背包与容器 GUI 中的点击、Shift 移动、拖拽、数字键（`1–9`）交换，以及双击同类物品收集。
   - 拦截 **Backhand** 主副手交换快捷键（快捷栏或副手任意一方锁定时生效）。
   - 拦截 **InventoryBogoSorter** 的排序、快捷移动/丢弃以及快捷栏轮换（Hotbar Swap）。
+- **状态持久化**：锁定状态自动保存至 `config/slotlock.properties`，重启游戏后自动继承上次的锁定状态。
 - **纯客户端运行**：无需服务端安装（`acceptableRemoteVersions = "*"`），联机服务器开箱即用。
 - **软依赖兼容**：自动检测 `backhand`、`gtnhlib`、`bogosorter` 是否存在，未安装时不影响正常启动与使用。
 
@@ -24,7 +25,7 @@
 ### 1. 适配版本与安装
 
 - **适配版本**：**仅测试适配 GTNH 2.9.3**（Minecraft 1.7.10，Forge `10.13.4.1614`，需包含 UniMixins；其他版本或整合包暂未测试，不保证兼容）。
-- **安装方式**：将构建产出的 `slotlock-1.0.0.jar`（位于 `build/libs/` 或 GitHub Releases）放入客户端的 `mods/` 目录即可，服务端无需安装。
+- **安装方式**：将构建产出的 `slotlock-<version>.jar`（例如 `slotlock-1.1.0.jar`，位于 `build/libs/` 或 GitHub Releases）放入客户端的 `mods/` 目录即可，服务端无需安装。
 
 ### 2. 默认按键与使用方式
 
@@ -37,7 +38,7 @@
 
 使用注意事项：
 1. 快捷键仅在**游戏主界面（未打开背包/容器 GUI）**时触发，切换状态后会在聊天栏提示当前状态（内置简体中文与英文语言文件）。
-2. 锁定状态保存在当前客户端会话内存中，重启游戏后默认恢复为未锁定状态。
+2. 锁定状态会自动保存在游戏目录的 `config/slotlock.properties` 中，每次切换时实时写入，重启游戏后自动恢复上次的锁定记录。
 3. 快捷栏与副手只要有任意一方处于锁定状态，Backhand 的主副手交换键都会被拦截，防止锁定物品被换出。
 
 ### 3. 从源码构建与测试
@@ -60,6 +61,7 @@ SlotLock 采用 **纯客户端状态管理 + Early/Late 分层 Mixin 拦截** �
 com.slotlock
 ├── SlotLockMod.java                  # Forge Mod 入口，仅在客户端初始化
 ├── SlotLockState.java                # 核心锁定状态与槽位/操作拦截规则
+├── SlotLockConfig.java               # 锁定状态持久化（读写 config/slotlock.properties）
 ├── SlotLockLateMixins.java           # Late Mixin 注册器（按已加载 Mod 动态启用）
 ├── client/SlotLockClient.java        # 快捷键注册、输入监听与聊天栏状态提示
 ├── compat/BackhandBridge.java        # Backhand 软依赖桥接（延迟类加载）
@@ -76,9 +78,10 @@ com.slotlock
         └── MixinBogoSorterNetwork.java
 ```
 
-### 1. 状态与统一拦截判定（`SlotLockState`）
+### 1. 状态与统一拦截判定（`SlotLockState` + `SlotLockConfig`）
 
-- 维护 `hotbarLocked` 与 `offhandLocked` 两个独立开关。
+- `SlotLockState` 维护 `hotbarLocked` 与 `offhandLocked` 两个独立开关。
+- `SlotLockConfig` 在客户端启动（`FMLPreInitializationEvent`）时读取 `config/slotlock.properties` 恢复上次状态，并在每次按键切换锁定时通过临时文件原子替换写回磁盘，避免异常退出导致配置损坏。
 - `isSlotLocked(player, slot)`：判定某个容器 `Slot` 是否属于玩家快捷栏（`slot.inventory == player.inventory` 且 `slotIndex ∈ [0, 8]`）或 Backhand 副手槽位。
 - `isWindowClickBlocked(player, container, slotId, mouseButton, mode)`：集中处理容器交互边界：
   - **数字键交换（`mode == 2`）**：快捷栏锁定时拦截 `1–9` 键将物品与快捷栏互换。
@@ -107,7 +110,14 @@ com.slotlock
 
 ### 4. 自动化测试
 
-`src/test/java/com/slotlock/SlotLockStateTest.java` 使用 JUnit 4 覆盖了独立开关切换、快捷栏 `0–8` 与副手索引边界、主副手交换拦截以及丢弃拦截逻辑。
+- `src/test/java/com/slotlock/SlotLockStateTest.java`：使用 JUnit 4 覆盖独立开关切换、快捷栏 `0–8` 与副手索引边界、主副手交换拦截以及丢弃拦截逻辑。
+- `src/test/java/com/slotlock/SlotLockConfigTest.java`：覆盖缺失文件重置、持久化读写与异常配置容错逻辑。
+
+---
+
+## 更新日志
+
+详见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

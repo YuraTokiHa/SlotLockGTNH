@@ -17,7 +17,7 @@ public class SlotLockMod {
     @Mod.EventHandler
     public void onPreInit(FMLPreInitializationEvent event) {
         if (event.getSide().isClient()) {
-            SlotLockClient.init();
+            SlotLockClient.init(event.getModConfigurationDirectory());
         }
     }
 }
