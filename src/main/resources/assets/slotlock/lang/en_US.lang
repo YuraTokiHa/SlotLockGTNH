@@ -1,0 +1,7 @@
+key.categories.slotlock=Slot Lock
+key.slotlock.hotbar=Toggle Hotbar Lock
+key.slotlock.offhand=Toggle Offhand Lock
+msg.slotlock.hotbar.locked=[SlotLock] Hotbar locked
+msg.slotlock.hotbar.unlocked=[SlotLock] Hotbar unlocked
+msg.slotlock.offhand.locked=[SlotLock] Offhand locked
+msg.slotlock.offhand.unlocked=[SlotLock] Offhand unlocked

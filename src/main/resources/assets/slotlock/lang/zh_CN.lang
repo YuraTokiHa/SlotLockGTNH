@@ -1,0 +1,7 @@
+key.categories.slotlock=物品栏锁定
+key.slotlock.hotbar=锁定/解锁快捷栏
+key.slotlock.offhand=锁定/解锁副手
+msg.slotlock.hotbar.locked=[物品栏锁定] 快捷栏已锁定
+msg.slotlock.hotbar.unlocked=[物品栏锁定] 快捷栏已解锁
+msg.slotlock.offhand.locked=[物品栏锁定] 副手已锁定
+msg.slotlock.offhand.unlocked=[物品栏锁定] 副手已解锁
