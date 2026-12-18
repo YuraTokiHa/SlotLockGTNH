@@ -1,4 +1,4 @@
-package com.slotlock.mixins;
+package com.slotlock;
 
 import java.util.ArrayList;
 import java.util.Collections;
